@@ -11,13 +11,15 @@ function apiLoader({ src, width }: { src: string; width: number }) {
   return `${src}${src.includes("?") ? "&" : "?"}w=${width}`;
 }
 
-export default function SmartImage(props: ImageProps) {
+// One image component for everything stored in the API. Local files (crest, team
+// photos) still use Next.js's own optimiser.
+export default function SmartImage({ alt, ...props }: ImageProps) {
   const src = typeof props.src === "string" ? props.src : "";
 
   if (API_URL && src.startsWith(`${API_URL}/`)) {
-    return <Image {...props} loader={apiLoader} />;
+    return <Image {...props} alt={alt} loader={apiLoader} />;
   }
   // Any other web address cannot be optimised by this site.
-  if (/^https?:\/\//.test(src)) return <Image {...props} unoptimized />;
-  return <Image {...props} />;
+  if (/^https?:\/\//.test(src)) return <Image {...props} alt={alt} unoptimized />;
+  return <Image {...props} alt={alt} />;
 }

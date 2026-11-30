@@ -2,16 +2,58 @@ import Image from "next/image";
 import Link from "next/link";
 import { Building2, MapPin, Trophy } from "lucide-react";
 import Badge from "@/components/ui/Badge";
+import SocialIcon from "@/components/ui/SocialIcon";
 import {
   clubInfo,
   footerClubLinks,
   footerMatchLinks,
   siteConfig,
 } from "@/lib/site";
+import {
+  accountLabel,
+  clubAccounts,
+  teamLabels,
+  womenAccounts,
+} from "@/lib/social";
+import type { SocialAccount } from "@/lib/social";
 
 const columnHeading =
   "border-b border-white/15 pb-2 font-display text-xl font-extrabold uppercase text-gold-soft";
 const linkClass = "text-white/80 transition-colors hover:text-white";
+
+function SocialRow({
+  team,
+  accounts,
+}: {
+  team: SocialAccount["team"];
+  accounts: SocialAccount[];
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="w-24 text-label font-semibold uppercase tracking-wide text-white/70">
+        {teamLabels[team]}
+      </span>
+      <ul className="flex gap-2">
+        {accounts.map((account) => (
+          <li key={account.id}>
+            <a
+              href={account.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={accountLabel(account)}
+              className="flex h-9 w-9 items-center justify-center rounded-md bg-white/10 text-white transition-colors hover:bg-white/20"
+            >
+              <SocialIcon platform={account.platform} size={18} />
+              <span className="sr-only">
+                {accountLabel(account)} (opens in a new tab)
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function Footer() {
   return (
@@ -43,6 +85,14 @@ export default function Footer() {
           </Link>
           <p className="text-sm text-white/80">{clubInfo.blurb}</p>
           <Badge variant="onDark">{clubInfo.affiliation}</Badge>
+
+          <div className="mt-2 space-y-3">
+            <h2 className="text-label font-bold uppercase tracking-widest text-gold-soft">
+              Follow us
+            </h2>
+            <SocialRow team="club" accounts={clubAccounts} />
+            <SocialRow team="women" accounts={womenAccounts} />
+          </div>
         </div>
 
         <nav aria-label="Club pages">
@@ -75,19 +125,11 @@ export default function Footer() {
           <h2 className={columnHeading}>Contact & training</h2>
           <ul className="mt-4 space-y-3 text-sm text-white/80">
             <li className="flex gap-2">
-              <MapPin
-                size={16}
-                className="mt-0.5 shrink-0 text-gold-soft"
-                aria-hidden
-              />
+              <MapPin size={16} className="mt-0.5 shrink-0 text-gold-soft" aria-hidden />
               {clubInfo.location}
             </li>
             <li className="flex gap-2">
-              <Building2
-                size={16}
-                className="mt-0.5 shrink-0 text-gold-soft"
-                aria-hidden
-              />
+              <Building2 size={16} className="mt-0.5 shrink-0 text-gold-soft" aria-hidden />
               {clubInfo.homeGround} • Matchday venue
             </li>
             <li>

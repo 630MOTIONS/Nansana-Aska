@@ -35,6 +35,7 @@ export default async function DashboardPage(props: {
   // The clock changes between renders, so Next.js needs to know this page is
   // rendered per request before it is read. connection() says exactly that.
   await connection();
+  // eslint-disable-next-line react-hooks/purity -- read once per request, after connection()
   const now = Date.now();
   const at = (iso: string) => new Date(iso).getTime();
 

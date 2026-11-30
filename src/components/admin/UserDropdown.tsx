@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ExternalLink, LogOut } from "lucide-react";
+import { ChevronDown, ExternalLink, LogOut, UserRound, Users } from "lucide-react";
 import { logoutAction } from "@/app/admin/auth-actions";
 
 type UserDropdownProps = {
@@ -20,6 +20,9 @@ function initialsOf(name: string) {
     .join("")
     .toUpperCase();
 }
+
+const itemClass =
+  "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold text-navy hover:bg-surface-tint";
 
 export default function UserDropdown({ name, email, role }: UserDropdownProps) {
   const [open, setOpen] = useState(false);
@@ -84,17 +87,26 @@ export default function UserDropdown({ name, email, role }: UserDropdownProps) {
           </div>
           <div className="my-1 border-t border-surface-strong" />
           <Link
-            href="/"
+            href="/admin/account"
             onClick={() => setOpen(false)}
-            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold text-navy hover:bg-surface-tint"
+            className={itemClass}
           >
+            <UserRound size={16} aria-hidden /> My account
+          </Link>
+          {role === "admin" && (
+            <Link
+              href="/admin/users"
+              onClick={() => setOpen(false)}
+              className={itemClass}
+            >
+              <Users size={16} aria-hidden /> Manage users
+            </Link>
+          )}
+          <Link href="/" onClick={() => setOpen(false)} className={itemClass}>
             <ExternalLink size={16} aria-hidden /> View public site
           </Link>
           <form action={logoutAction}>
-            <button
-              type="submit"
-              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold text-navy hover:bg-surface-tint"
-            >
+            <button type="submit" className={itemClass}>
               <LogOut size={16} aria-hidden /> Sign out
             </button>
           </form>

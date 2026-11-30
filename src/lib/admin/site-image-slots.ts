@@ -31,4 +31,11 @@ export const siteImageSlots: {
     tip: "A friendly team or supporters photo works best. It is shown in a 4:3 frame.",
     href: "/contact",
   },
+  {
+    key: "team_speed",
+    title: "Team page: speed tile",
+    where: "The small tile named “High-intensity speed”, beside the women’s team photo at the top of the Team page.",
+    tip: "A landscape action photo works best. The tile is a wide 16:10 frame, so a portrait photo is cropped to its middle.",
+    href: "/team",
+  },
 ];

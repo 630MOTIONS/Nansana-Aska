@@ -1,4 +1,8 @@
-export type SiteImageKey = "about_hero" | "about_milestone" | "contact_hero";
+export type SiteImageKey =
+  | "about_hero"
+  | "about_milestone"
+  | "contact_hero"
+  | "team_speed";
 
 export type AdminSiteImage = {
   key: SiteImageKey;
