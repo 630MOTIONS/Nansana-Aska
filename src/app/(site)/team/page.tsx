@@ -6,6 +6,7 @@ import TeamHero from "@/components/sections/team/TeamHero";
 import TeamRoster from "@/components/sections/team/TeamRoster";
 import TechnicalTeam from "@/components/sections/team/TechnicalTeam";
 import { getPlayers, getStaff } from "@/lib/public/people";
+import { getSiteImages } from "@/lib/public/site-images";
 
 export const metadata: Metadata = {
   title: "Team",
@@ -16,32 +17,28 @@ export const metadata: Metadata = {
 export default function TeamPage() {
   return (
     <main id="main">
-      <Suspense
-        fallback={
-          <div className="min-h-screen bg-surface-tint" aria-hidden="true" />
-        }
-      >
+      <Suspense fallback={<div className="min-h-screen bg-surface-tint" aria-hidden="true" />}>
         <TeamContent />
       </Suspense>
     </main>
   );
 }
 
-// Reads the players and staff from the database, so it streams in behind the
-// placeholder above.
+// Reads the players, staff and page photos from the database, so it streams in
+// behind the placeholder above.
 async function TeamContent() {
-  const [players, staff] = await Promise.all([getPlayers(), getStaff()]);
+  const [players, staff, images] = await Promise.all([
+    getPlayers(),
+    getStaff(),
+    getSiteImages(),
+  ]);
 
   const squads = new Set(players.map((player) => player.squad)).size;
   const staffCount = staff.technical.length + staff.management.length;
 
   // Real counts from the admin, not claims.
   const stats = [
-    {
-      value: String(players.length),
-      label: "Players",
-      valueClass: "text-navy",
-    },
+    { value: String(players.length), label: "Players", valueClass: "text-navy" },
     {
       value: String(squads),
       label: squads === 1 ? "Squad" : "Squads",
@@ -56,7 +53,7 @@ async function TeamContent() {
 
   return (
     <>
-      <TeamHero stats={stats} />
+      <TeamHero stats={stats} speedImage={images.team_speed} />
       <TeamRoster players={players} />
       <TechnicalTeam
         id="coaches"

@@ -4,7 +4,11 @@ import { publicGet, USE_SAMPLE_CONTENT } from "./api";
 import { apiMedia } from "./media";
 
 export type SiteImage = { src: string; alt: string };
-export type SiteImageKey = "about_hero" | "about_milestone" | "contact_hero";
+export type SiteImageKey =
+  | "about_hero"
+  | "about_milestone"
+  | "contact_hero"
+  | "team_speed";
 export type SiteImages = Partial<Record<SiteImageKey, SiteImage>>;
 
 type ApiSiteImage = { key: SiteImageKey; imageUrl: string; alt: string };
