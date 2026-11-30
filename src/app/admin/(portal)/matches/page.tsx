@@ -42,6 +42,7 @@ export default async function MatchesPage(props: {
   // The clock changes between renders, so Next.js needs to know this page is
   // rendered per request before it is read.
   await connection();
+  // eslint-disable-next-line react-hooks/purity -- read once per request, after connection()
   const now = Date.now();
 
   return (
