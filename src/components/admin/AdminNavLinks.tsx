@@ -7,6 +7,7 @@ import {
   Film,
   ImagePlus,
   Images,
+  Inbox,
   LayoutDashboard,
   Newspaper,
   Shield,
@@ -19,6 +20,12 @@ const groups = [
   {
     label: null,
     items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true }],
+  },
+  {
+    label: "Inbox",
+    items: [
+      { href: "/admin/enquiries", label: "Enquiries", icon: Inbox, exact: false },
+    ],
   },
   {
     label: "Matchday",
