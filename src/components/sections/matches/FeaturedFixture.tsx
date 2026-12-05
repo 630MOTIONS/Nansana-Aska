@@ -2,17 +2,18 @@ import { MapPin } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import TeamLogo from "@/components/ui/TeamLogo";
-import { getClubLogo } from "@/lib/clubs";
-import {
-  competitions,
-  formatLongDate,
-  ordinal,
-  positionOf,
-} from "@/lib/fixtures";
-import type { Fixture, TeamRef } from "@/lib/fixtures";
+import { formatLongDate, formatTime, ordinal } from "@/lib/public/match-format";
+import type { PublicMatch, PublicTeam } from "@/lib/public/match-meta";
 
-function TeamPanel({ team, label }: { team: TeamRef; label: string }) {
-  const position = positionOf(team.key);
+function TeamPanel({
+  team,
+  label,
+  position,
+}: {
+  team: PublicTeam;
+  label: string;
+  position?: number;
+}) {
   return (
     <div className="flex flex-col items-center gap-3 text-center">
       <p className="text-label font-bold uppercase tracking-widest text-gold-soft">
@@ -20,8 +21,8 @@ function TeamPanel({ team, label }: { team: TeamRef; label: string }) {
       </p>
       <TeamLogo
         name={team.name}
-        isClub={team.isClub}
-        logo={getClubLogo(team.key)}
+        isClub={team.isOurs}
+        logo={team.logo ?? undefined}
         size="lg"
       />
       <h3 className="text-section text-white">{team.name}</h3>
@@ -34,42 +35,55 @@ function TeamPanel({ team, label }: { team: TeamRef; label: string }) {
   );
 }
 
-export default function FeaturedFixture({ fixture }: { fixture: Fixture }) {
-  const competition = competitions[fixture.competition];
-
+export default function FeaturedFixture({
+  match,
+  positions,
+}: {
+  match: PublicMatch;
+  // Table position by team, for the competition that has a public table.
+  positions: Record<string, number>;
+}) {
   return (
     <article className="overflow-hidden rounded-2xl bg-linear-to-br from-navy to-navy-deep text-white shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-3 p-5 sm:px-8">
         <Badge variant="onDark">
-          {competition.label} • {fixture.stage}
+          {match.competition.name} • {match.stage}
         </Badge>
-        <Badge variant="orange">Scheduled</Badge>
+        <Badge variant="orange">
+          {match.status === "live" ? "Live" : "Scheduled"}
+        </Badge>
       </div>
 
       <div className="grid items-center gap-8 px-5 py-8 sm:px-8 md:grid-cols-[1fr_auto_1fr]">
-        <TeamPanel team={fixture.home} label="Home side" />
+        <TeamPanel
+          team={match.home}
+          label="Home side"
+          position={positions[match.home.slug]}
+        />
         <div className="flex flex-col items-center gap-2 text-center">
           <span className="rounded-lg bg-brand-gold px-4 py-3 font-display text-3xl font-extrabold text-ink">
             VS
           </span>
-          {fixture.time && (
-            <p className="font-display text-2xl font-bold text-gold-soft">
-              {fixture.time} EAT
-            </p>
-          )}
+          <p className="font-display text-2xl font-bold text-gold-soft">
+            {formatTime(match.kickoffAt)} EAT
+          </p>
           <p className="text-label font-semibold uppercase tracking-wide text-white/80">
-            {formatLongDate(fixture.date)}
+            {formatLongDate(match.kickoffAt)}
           </p>
         </div>
-        <TeamPanel team={fixture.away} label="Away side" />
+        <TeamPanel
+          team={match.away}
+          label="Away side"
+          position={positions[match.away.slug]}
+        />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white/10 px-5 py-4 sm:px-8">
         <p className="inline-flex items-center gap-2 text-sm text-white/85">
           <MapPin size={16} className="text-brand-orange" aria-hidden />
-          {fixture.venue}
+          {match.venue ?? "Venue to be confirmed"}
         </p>
-        <Button href={`/matches/${fixture.id}`}>Match preview & details</Button>
+        <Button href={`/matches/${match.slug}`}>Match preview & details</Button>
       </div>
     </article>
   );

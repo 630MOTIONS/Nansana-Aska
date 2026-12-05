@@ -3,13 +3,14 @@ import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import TeamLogo from "@/components/ui/TeamLogo";
 import TextLink from "@/components/ui/TextLink";
-import { getClubLogo } from "@/lib/clubs";
-import { competitions, formatDateOnly, squadShort } from "@/lib/fixtures";
-import type { Fixture } from "@/lib/fixtures";
+import { formatDateOnly } from "@/lib/public/match-format";
+import { squadShort } from "@/lib/public/match-meta";
+import type { PublicMatch } from "@/lib/public/match-meta";
 
-export default function ResultCard({ fixture }: { fixture: Fixture }) {
-  const [homeScore, awayScore] = fixture.score as [number, number];
-  const clubIsHome = Boolean(fixture.home.isClub);
+export default function ResultCard({ match }: { match: PublicMatch }) {
+  const homeScore = match.score?.home ?? 0;
+  const awayScore = match.score?.away ?? 0;
+  const clubIsHome = match.home.isOurs;
   const homeWon = homeScore > awayScore;
   const awayWon = awayScore > homeScore;
 
@@ -17,8 +18,8 @@ export default function ResultCard({ fixture }: { fixture: Fixture }) {
     <Card as="article" className="flex flex-col gap-4 p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-label font-semibold uppercase tracking-wide text-ink-muted">
-          {squadShort[fixture.squad]} {competitions[fixture.competition].short}{" "}
-          • {fixture.stage} • {formatDateOnly(fixture.date)}
+          {squadShort[match.competition.squad]} {match.competition.name} •{" "}
+          {match.stage} • {formatDateOnly(match.kickoffAt)}
         </p>
         <Badge>Full time</Badge>
       </div>
@@ -26,18 +27,18 @@ export default function ResultCard({ fixture }: { fixture: Fixture }) {
       <div
         className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-lg bg-surface-tint px-4 py-3"
         role="group"
-        aria-label={`${fixture.home.name} ${homeScore}, ${fixture.away.name} ${awayScore}`}
+        aria-label={`${match.home.name} ${homeScore}, ${match.away.name} ${awayScore}`}
       >
         <div className="flex items-center gap-3">
           <TeamLogo
-            name={fixture.home.name}
-            isClub={fixture.home.isClub}
-            logo={getClubLogo(fixture.home.key)}
+            name={match.home.name}
+            isClub={match.home.isOurs}
+            logo={match.home.logo ?? undefined}
             size="md"
           />
           <div>
             <p className="font-display text-card font-extrabold uppercase text-navy">
-              {fixture.home.name}
+              {match.home.name}
             </p>
             {homeWon && (
               <p className="text-label font-bold uppercase tracking-wide text-gold-deep">
@@ -58,7 +59,7 @@ export default function ResultCard({ fixture }: { fixture: Fixture }) {
         <div className="flex items-center justify-end gap-3 text-right">
           <div>
             <p className="font-display text-card font-extrabold uppercase text-navy">
-              {fixture.away.name}
+              {match.away.name}
             </p>
             {awayWon && (
               <p className="text-label font-bold uppercase tracking-wide text-gold-deep">
@@ -67,9 +68,9 @@ export default function ResultCard({ fixture }: { fixture: Fixture }) {
             )}
           </div>
           <TeamLogo
-            name={fixture.away.name}
-            isClub={fixture.away.isClub}
-            logo={getClubLogo(fixture.away.key)}
+            name={match.away.name}
+            isClub={match.away.isOurs}
+            logo={match.away.logo ?? undefined}
             size="md"
           />
         </div>
@@ -78,7 +79,7 @@ export default function ResultCard({ fixture }: { fixture: Fixture }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="inline-flex items-center gap-2 text-sm text-ink-muted">
           <MapPin size={14} aria-hidden />
-          {fixture.venue}
+          {match.venue ?? "Venue not recorded"}
         </p>
         <TextLink href="/highlights" className="text-label">
           Match recap & highlights

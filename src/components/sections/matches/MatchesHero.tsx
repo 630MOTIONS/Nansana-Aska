@@ -1,9 +1,12 @@
 import { ArrowDown } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { nextMatch } from "@/lib/matches";
+import { opponentOf, roundLabel } from "@/lib/public/match-meta";
+import type { PublicMatch } from "@/lib/public/match-meta";
 
-export default function MatchesHero() {
+export default function MatchesHero({ next }: { next: PublicMatch | null }) {
+  const opponent = next ? opponentOf(next) : null;
+
   return (
     <section className="bg-linear-to-br from-navy via-navy to-navy-deep py-14 text-white lg:py-20">
       <div className="mx-auto w-full max-w-site px-4">
@@ -32,17 +35,20 @@ export default function MatchesHero() {
           </Button>
         </div>
 
-        <p className="mt-8 inline-flex flex-wrap items-center gap-2 rounded-full bg-white px-4 py-2 text-label font-bold text-navy">
-          <span
-            className="h-2 w-2 rounded-full bg-brand-orange"
-            aria-hidden="true"
-          />
-          <span className="uppercase tracking-wide text-gold-deep">
-            Next fixture:
-          </span>
-          Matchday {nextMatch.matchday} vs {nextMatch.away.name} •{" "}
-          {nextMatch.venue}
-        </p>
+        {next && (
+          <p className="mt-8 inline-flex flex-wrap items-center gap-2 rounded-full bg-white px-4 py-2 text-label font-bold text-navy">
+            <span
+              className="h-2 w-2 rounded-full bg-brand-orange"
+              aria-hidden="true"
+            />
+            <span className="uppercase tracking-wide text-gold-deep">
+              Next fixture:
+            </span>
+            {roundLabel(next)}
+            {opponent ? ` vs ${opponent.name}` : ` • ${next.home.name} vs ${next.away.name}`}
+            {next.venue ? ` • ${next.venue}` : ""}
+          </p>
+        )}
       </div>
     </section>
   );
